@@ -1,0 +1,20 @@
+# Zabbix modules
+/usr/share/zabbix/ui/modules/advanced_reports/
+
+# Arquivos temporários
+/tmp/
+
+# Logs e cache
+/var/log/zabbix/
+/var/lib/zabbix/reports/
+
+# IDE
+.vscode/
+.idea/
+
+# Composer
+vendor/
+
+# Sistema
+.DS_Store
+Thumbs.db

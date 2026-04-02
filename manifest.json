@@ -1,0 +1,42 @@
+{
+	"manifest_version": "2.0",
+	"id": "advanced_reports",
+	"type": "module",
+	"name": "Advanced Reports",
+	"description": "Módulo para geração de relatórios avançados em PDF com dados do Zabbix",
+	"author": "Automações Rumo",
+	"version": "1.0.0",
+	"namespace": "AdvancedReports",
+	"actions": {
+		"advanced_reports": {
+			"class": "\\AdvancedReports\\Actions\\AdvancedReportsView",
+			"layout": "iframe",
+			"view": {
+				"module": "advanced_reports",
+				"default": "advanced_reports.view"
+			}
+		},
+		"advanced_reports.create": {
+			"class": "\\AdvancedReports\\Actions\\AdvancedReportsCreate"
+		},
+		"advanced_reports.download": {
+			"class": "\\AdvancedReports\\Actions\\AdvancedReportsDownload"
+		}
+	},
+	"views": {
+		"advanced_reports.view": {
+			"view_file": "advanced_reports.view.php"
+		},
+		"advanced_reports.create": {
+			"view_file": "advanced_reports.create.php"
+		}
+	},
+	"assets": [
+		{
+			"src": "assets/css/advanced_reports.css"
+		},
+		{
+			"src": "assets/js/advanced_reports.js"
+		}
+	]
+}
