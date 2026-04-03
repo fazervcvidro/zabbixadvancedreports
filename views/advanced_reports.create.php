@@ -30,24 +30,63 @@ if ($data['status'] === 'success') {
 			_('Relatório gerado com sucesso!')
 		])->addClass(ZBX_STYLE_MSG_GOOD),
 
-		// Informações do Host
-		(new CCollapsibleUiWidget('host_info', _('Informações do Host')))
-			->addItem([
-				new CFormList()
-					->addRow(_('Nome do Host'), $data['host']['name'])
-					->addRow(_('Host ID'), $data['host']['hostid'])
-					->addRow(_('IP'), $data['host']['interfaces'][0]['ip'] ?? '-')
-					->addRow(_('Grupos'),
-						!empty($data['host']['groups'])
-							? implode(', ', array_column($data['host']['groups'], 'name'))
-							: '-'
-					)
-			]),
+		// Host info
+		new CFormList()
+			->addRow(_('Nome do Host'), $data['host']['name'])
+			->addRow(_('Host ID'), $data['host']['hostid'])
+			->addRow(_('IP'), $data['host']['interfaces'][0]['ip'] ?? '-')
+			->addRow(_('Grupos'), implode(', ', array_column($data['host']['groups'] ?? [], 'name')) ?: '-'),
 
-		// Período do Relatório
-		(new CCollapsibleUiWidget('period_info', _('Período')))
+		// Period
+		new CFormList()
+			->addRow(_('De'), $data['period']['from'])
+			->addRow(_('Até'), $data['period']['till'])
+			->addRow(_('Gerado em'), $data['generated_at']),
+
+		// Items table
+		new CTable()
+			->setHeader([
+				_('Nome do Item'),
+				_('Chave'),
+				_('Tipo'),
+				_('Último Valor'),
+				_('Unidade')
+			])
+			->addData(array_map(function($item) {
+				return [
+					$item['name'],
+					(new CSpan($item['key_']))->addClass('monospace'),
+					getItemTypeName($item['value_type']),
+					$item['lastvalue'] ?? _('N/A'),
+					$item['units'] ?? '-'
+				];
+			}, array_slice($data['items'], 0, 20))),
+
+		// Actions
+		new CForm()
+			->setAction('zabbix.php?action=advanced_reports.download')
 			->addItem([
-				new CFormList()
+				new CInput('hidden', 'hostid', $data['host']['hostid']),
+				new CInput('hidden', 'from', $data['period']['from_timestamp']),
+				new CInput('hidden', 'till', $data['period']['till_timestamp']),
+				new CFormActions([
+					new CSubmit('download', _('Download PDF')),
+					new CButtonLink(_('Voltar'), 'zabbix.php?action=advanced_reports')
+				])
+			])
+	]);
+} else {
+	$widget->addItem([
+		new CDiv([
+			new CIcon('icon-times-circle'),
+			' ',
+			$data['error']
+		])->addClass(ZBX_STYLE_MSG_BAD),
+		new CButtonLink(_('Voltar'), 'zabbix.php?action=advanced_reports')
+	]);
+}
+
+$widget->show();
 					->addRow(_('De'), $data['period']['from'])
 					->addRow(_('Até'), $data['period']['till'])
 					->addRow(_('Gerado em'), $data['generated_at'])

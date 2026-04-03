@@ -1,96 +1,60 @@
-# INSTALL.md - Advanced Reports (Módulo Zabbix 7.0)
+# INSTALAÇÃO - Advanced Reports (Módulo Zabbix 7.0)
 
-## 1. Requisitos mínimos
+## 📋 Problemas Identificados e Corrigidos
 
-- Zabbix 7.0+ (frontend e server)
-- PHP 7.4+ com extensões:
-  - pdo
-  - pdo_mysql ou pdo_pgsql (de acordo com DB)
-  - mbstring
-  - json
-- Acesso de leitura ao código-fonte do frontend do Zabbix
-- Permissão de gravação em /tmp (ou outra pasta configurada)
-- TCPDF instalado (ou disponível via Zabbix frontend libs)
-
-## 2. Estrutura do módulo
-
-Caminho esperado:
-
+### Erros Críticos nos Logs:
 ```
-/usr/share/zabbix/ui/modules/advanced_reports/
-```
-
-Conteúdo:
-
-- `manifest.json`
-- `Module.php`
-- `actions/` (3 arquivos)
-- `views/` (2 arquivos)
-- `includes/` (ConfigManager, DatabaseManager, PdfGenerator, ReportProcessor)
-- `assets/` (css/js)
-
-## 3. Instalação passo a passo
-
-1. Copie o módulo para o diretório de módulos do frontend:
-
-```bash
-sudo cp -r advanced_reports /usr/share/zabbix/ui/modules/
-```
-
-2. Ajuste proprietário e permissões:
-
-```bash
-sudo chown -R www-data:www-data /usr/share/zabbix/ui/modules/advanced_reports
-sudo chmod -R 755 /usr/share/zabbix/ui/modules/advanced_reports
-```
-
-3. Reinicie serviços (opcional):
-
-```bash
-sudo systemctl restart zabbix-server zabbix-agent zabbix-server-mysql apache2
-```
-
-## 4. Correções Aplicadas (v1.0.0)
-
-### Problemas Identificados nos Logs
-Se você encontrar erros como:
-```
+PHP Fatal error: Declaration of AdvancedReports\Module::onBeforeAction(): void must be compatible with Zabbix\Core\CModule::onBeforeAction(CController $action): void
 PHP Fatal error: Declaration of AdvancedReports\Module::onTerminate(): void must be compatible with Zabbix\Core\CModule::onTerminate(CController $action): void
 ```
 
-### Solução Aplicada
-Esta versão já inclui todas as correções necessárias:
+### ✅ Correções Aplicadas:
 
-1. **Assinaturas de Métodos Corrigidas**: Os métodos `onBeforeAction()` e `onTerminate()` na classe `Module.php` agora incluem o parâmetro obrigatório `CController $action`.
+1. **Assinaturas de Métodos Corrigidas**:
+   - `onBeforeAction(CController $action): void`
+   - `onTerminate(CController $action): void`
 
-2. **Namespace Ajustado**: O namespace foi alterado de `AdvancedReports` para `ZabbixAdvancedReports` para corresponder ao nome do diretório de instalação.
+2. **Namespace Ajustado**:
+   - `AdvancedReports` → `ZabbixAdvancedReports`
 
-3. **ID do Módulo**: O `id` no `manifest.json` foi alterado para `zabbixadvancedreports` para corresponder ao diretório de instalação.
+3. **ID do Módulo Corrigido**:
+   - `"id": "advanced_reports"` → `"id": "zabbixadvancedreports"`
 
-### Para Aplicar Correções em Instalação Existente
-Se você já tem o módulo instalado e está enfrentando erros:
+4. **Views Simplificadas**:
+   - Removidas classes não existentes (`CCollapsibleUiWidget`, `CSelectOption`)
+   - Uso apenas de classes básicas do Zabbix
 
-1. Faça backup do módulo atual:
+5. **Constantes Corrigidas**:
+   - `USER_TYPE_ZABBIX_USER` → `USER_TYPE_ZABBIX_ADMIN`
+
+## 🚀 Instalação Rápida
+
 ```bash
-sudo cp -r /usr/share/zabbix/modules/zabbixadvancedreports /usr/share/zabbix/modules/zabbixadvancedreports.backup
+# 1. Copiar para container
+docker cp advanced_reports_final.zip zabbix-web:/tmp/
+
+# 2. Entrar no container
+docker exec -it zabbix-web bash
+
+# 3. Aplicar correções
+cd /tmp
+unzip advanced_reports_final.zip -d advanced_reports_final
+cp -r advanced_reports_final/* /usr/share/zabbix/modules/zabbixadvancedreports/
+chown -R www-data:www-data /usr/share/zabbix/modules/zabbixadvancedreports
+
+# 4. Reiniciar
+exit
+docker restart zabbix-web
 ```
 
-2. Substitua os arquivos corrigidos:
+## 🔍 Verificação
+
+Após instalação, verifique os logs:
 ```bash
-sudo cp -r /path/to/advanced_reports_fixed/* /usr/share/zabbix/modules/zabbixadvancedreports/
+docker logs zabbix-web 2>&1 | Select-String -Pattern "advanced|fatal|error" | Select-Object -Last 10
 ```
 
-3. Ajuste permissões:
-```bash
-sudo chown -R www-data:www-data /usr/share/zabbix/modules/zabbixadvancedreports
-```
-
-4. Reinicie o Apache/PHP-FPM:
-```bash
-sudo systemctl restart apache2
-# ou
-sudo systemctl restart php-fpm
-```
+**Resultado esperado**: Os erros de "Declaration must be compatible" devem desaparecer.
 
 4. Habilitar módulo no frontend:
 

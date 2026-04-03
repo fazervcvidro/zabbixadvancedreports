@@ -38,7 +38,7 @@ class AdvancedReportsCreate extends CController {
 	 * @return bool
 	 */
 	protected function checkPermissions(): bool {
-		return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+		return $this->getUserType() >= USER_TYPE_ZABBIX_ADMIN;
 	}
 
 	/**

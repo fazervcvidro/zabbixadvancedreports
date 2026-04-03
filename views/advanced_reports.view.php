@@ -7,49 +7,61 @@
 
 $this->includeJsFile('advanced_reports.js');
 
-(new CWidget())
-	->setTitle(_('Advanced Reports'))
-	->addItem([
-		new CDiv(_('Gerador de Relatórios Avançados em PDF do Zabbix')),
-		new CForm()
-			->setId('reportForm')
-			->setAction((new CUrl('zabbix.php'))
-				->setArgument('action', 'advanced_reports.create')
-				->getUrl())
-			->addItem([
-				(new CFormList())
-					->addRow(_('Host'),
-						(new CSelect('hostid'))
-							->setId('hostid')
-							->addOption(new CSelectOption('', _('-- Selecione um host --')))
-							->addOptions(CSelect::createOptionsFromArray($data['hosts'], 'hostid', 'name'))
-							->setAttribute('required', 'required')
-					)
-					->addRow(_('Data Inicial'),
-						(new CTextBox('from'))
-							->setId('from')
-							->setAttribute('type', 'datetime-local')
-							->setAttribute('required', 'required')
-							->setValue(date('Y-m-d\T00:00:00', time() - 86400 * 7))
-					)
-					->addRow(_('Data Final'),
-						(new CTextBox('till'))
-							->setId('till')
-							->setAttribute('type', 'datetime-local')
-							->setAttribute('required', 'required')
-							->setValue(date('Y-m-d\TH:i:s'))
-					),
-				(new CFormActions())
-					->addItem(new CSubmit('generate', _('Gerar Relatório')))
-					->addItem(new CButton('reset', _('Limpar')))
-			]),
-		new CDiv([
-			new CIcon('icon-info-circle'),
-			' ',
-			_('Relatórios podem ter até 90 dias de histórico.')
-		])->addClass(ZBX_STYLE_MSG_INFO)
-	])
-	->show();
+$widget = new CWidget();
+$widget->setTitle(_('Advanced Reports'));
+
+$form = new CForm();
+$form->setId('reportForm');
+$form->setAction('zabbix.php?action=advanced_reports.create');
+
+$form->addItem(new CInput('hidden', 'sid', get_cookie('zbx_sessionid')));
+
+// Host selection
+$hostSelect = new CSelect('hostid');
+$hostSelect->setId('hostid');
+$hostSelect->addOption(new CSelectOption('', _('-- Selecione um host --')));
+if (!empty($data['hosts'])) {
+    foreach ($data['hosts'] as $host) {
+        $hostSelect->addOption(new CSelectOption($host['hostid'], $host['name']));
+    }
+}
+$hostSelect->setAttribute('required', 'required');
+
+$form->addItem([
+    new CFormList()
+        ->addRow(_('Host'), $hostSelect)
+        ->addRow(_('Data Inicial'),
+            (new CTextBox('from'))
+                ->setId('from')
+                ->setAttribute('type', 'datetime-local')
+                ->setAttribute('required', 'required')
+                ->setValue(date('Y-m-d\T00:00:00', time() - 86400 * 7))
+        )
+        ->addRow(_('Data Final'),
+            (new CTextBox('till'))
+                ->setId('till')
+                ->setAttribute('type', 'datetime-local')
+                ->setAttribute('required', 'required')
+                ->setValue(date('Y-m-d\TH:i:s'))
+        )
+]);
+
+$form->addItem(new CFormActions([
+    new CSubmit('generate', _('Gerar Relatório')),
+    new CButton('reset', _('Limpar'))
+]));
+
+$widget->addItem([
+    new CDiv(_('Gerador de Relatórios Avançados em PDF do Zabbix')),
+    $form,
+    new CDiv([
+        new CIcon('icon-info-circle'),
+        ' ',
+        _('Relatórios podem ter até 90 dias de histórico.')
+    ])->addClass(ZBX_STYLE_MSG_INFO)
+]);
+
+$widget->show();
 
 		<!-- Relatórios recentes (simulado) -->
 		<div class="recent-reports">
