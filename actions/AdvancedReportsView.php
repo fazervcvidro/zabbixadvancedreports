@@ -1,10 +1,10 @@
 <?php declare(strict_types = 1);
 
-namespace AdvancedReports\Actions;
+namespace ZabbixAdvancedReports\Actions;
 
 use CController;
 use CControllerResponseData;
-use AdvancedReports\Includes\DatabaseManager;
+use ZabbixAdvancedReports\Includes\DatabaseManager;
 
 /**
  * AdvancedReportsView - Exibe a interface principal de relatórios

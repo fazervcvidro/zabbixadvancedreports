@@ -1,13 +1,13 @@
 <?php declare(strict_types = 1);
 
-namespace AdvancedReports\Actions;
+namespace ZabbixAdvancedReports\Actions;
 
 use CController;
 use CControllerResponseRaw;
 use CControllerResponseData;
-use AdvancedReports\Includes\DatabaseManager;
-use AdvancedReports\Includes\ReportProcessor;
-use AdvancedReports\Includes\PdfGenerator;
+use ZabbixAdvancedReports\Includes\DatabaseManager;
+use ZabbixAdvancedReports\Includes\ReportProcessor;
+use ZabbixAdvancedReports\Includes\PdfGenerator;
 
 /**
  * AdvancedReportsDownload - Envia o PDF gerado para download

@@ -50,6 +50,48 @@ sudo chmod -R 755 /usr/share/zabbix/ui/modules/advanced_reports
 sudo systemctl restart zabbix-server zabbix-agent zabbix-server-mysql apache2
 ```
 
+## 4. Correções Aplicadas (v1.0.0)
+
+### Problemas Identificados nos Logs
+Se você encontrar erros como:
+```
+PHP Fatal error: Declaration of AdvancedReports\Module::onTerminate(): void must be compatible with Zabbix\Core\CModule::onTerminate(CController $action): void
+```
+
+### Solução Aplicada
+Esta versão já inclui todas as correções necessárias:
+
+1. **Assinaturas de Métodos Corrigidas**: Os métodos `onBeforeAction()` e `onTerminate()` na classe `Module.php` agora incluem o parâmetro obrigatório `CController $action`.
+
+2. **Namespace Ajustado**: O namespace foi alterado de `AdvancedReports` para `ZabbixAdvancedReports` para corresponder ao nome do diretório de instalação.
+
+3. **ID do Módulo**: O `id` no `manifest.json` foi alterado para `zabbixadvancedreports` para corresponder ao diretório de instalação.
+
+### Para Aplicar Correções em Instalação Existente
+Se você já tem o módulo instalado e está enfrentando erros:
+
+1. Faça backup do módulo atual:
+```bash
+sudo cp -r /usr/share/zabbix/modules/zabbixadvancedreports /usr/share/zabbix/modules/zabbixadvancedreports.backup
+```
+
+2. Substitua os arquivos corrigidos:
+```bash
+sudo cp -r /path/to/advanced_reports_fixed/* /usr/share/zabbix/modules/zabbixadvancedreports/
+```
+
+3. Ajuste permissões:
+```bash
+sudo chown -R www-data:www-data /usr/share/zabbix/modules/zabbixadvancedreports
+```
+
+4. Reinicie o Apache/PHP-FPM:
+```bash
+sudo systemctl restart apache2
+# ou
+sudo systemctl restart php-fpm
+```
+
 4. Habilitar módulo no frontend:
 
 - Acesse `Administração` → `Plugins` (ou equivalente)

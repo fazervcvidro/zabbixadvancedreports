@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace AdvancedReports\Includes;
+namespace ZabbixAdvancedReports\Includes;
 
 /**
  * PdfGenerator - Gera PDFs com layout PRTG

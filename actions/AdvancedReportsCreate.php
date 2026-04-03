@@ -1,11 +1,11 @@
 <?php declare(strict_types = 1);
 
-namespace AdvancedReports\Actions;
+namespace ZabbixAdvancedReports\Actions;
 
 use CController;
 use CControllerResponseData;
-use AdvancedReports\Includes\DatabaseManager;
-use AdvancedReports\Includes\ReportProcessor;
+use ZabbixAdvancedReports\Includes\DatabaseManager;
+use ZabbixAdvancedReports\Includes\ReportProcessor;
 
 /**
  * AdvancedReportsCreate - Processa criação e geração de novo relatório

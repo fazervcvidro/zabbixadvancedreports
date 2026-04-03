@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace AdvancedReports\Includes;
+namespace ZabbixAdvancedReports\Includes;
 
 /**
  * ConfigManager - Lê configurações do zabbix_server.conf

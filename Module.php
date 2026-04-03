@@ -1,39 +1,40 @@
 <?php declare(strict_types = 1);
 
-namespace AdvancedReports;
+namespace ZabbixAdvancedReports;
 
 use Zabbix\Core\CModule;
-use CController;  // Adicionar esta linha
+use CController;
 
 class Module extends CModule {
 
     public function init(): void {
         // Usar string completa ao invés de ::class
         $this->addAction('advanced_reports', [
-            'class' => 'AdvancedReports\\Actions\\AdvancedReportsView'
+            'class' => 'ZabbixAdvancedReports\\Actions\\AdvancedReportsView'
         ]);
 
         $this->addAction('advanced_reports.create', [
-            'class' => 'AdvancedReports\\Actions\\AdvancedReportsCreate'
+            'class' => 'ZabbixAdvancedReports\\Actions\\AdvancedReportsCreate'
         ]);
 
         $this->addAction('advanced_reports.download', [
-            'class' => 'AdvancedReports\\Actions\\AdvancedReportsDownload'
+            'class' => 'ZabbixAdvancedReports\\Actions\\AdvancedReportsDownload'
         ]);
     }
 
-    // Corrigir assinatura
-    public function onBeforeAction(CController $action = null): void {
-        // Compatível com Zabbix 6.4 e 7.0
+    // Corrigir assinatura - parâmetro obrigatório
+    public function onBeforeAction(CController $action): void {
+        // Método chamado antes de cada action do módulo
         return;
     }
 
     // Adicionar este método opcional
-    public function onAfterAction(CController $action = null): void {
+    public function onAfterAction(CController $action): void {
         return;
     }
 
-    public function onTerminate(): void {
+    // Corrigir assinatura - parâmetro obrigatório
+    public function onTerminate(CController $action): void {
         return;
     }
 }
