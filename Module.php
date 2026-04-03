@@ -3,43 +3,37 @@
 namespace AdvancedReports;
 
 use Zabbix\Core\CModule;
+use CController;  // Adicionar esta linha
 
 class Module extends CModule {
 
-	/**
-	 * Inicializa o módulo Advanced Reports
-	 * Registra ações e menus no frontend do Zabbix
-	 */
-	public function init(): void {
-		// Registra a ação principal do módulo
-		$this->addAction('advanced_reports', [
-			'class' => Actions\AdvancedReportsView::class
-		]);
+    public function init(): void {
+        // Usar string completa ao invés de ::class
+        $this->addAction('advanced_reports', [
+            'class' => 'AdvancedReports\\Actions\\AdvancedReportsView'
+        ]);
 
-		// Registra ação para criar relatório
-		$this->addAction('advanced_reports.create', [
-			'class' => Actions\AdvancedReportsCreate::class
-		]);
+        $this->addAction('advanced_reports.create', [
+            'class' => 'AdvancedReports\\Actions\\AdvancedReportsCreate'
+        ]);
 
-		// Registra ação para download do PDF
-		$this->addAction('advanced_reports.download', [
-			'class' => Actions\AdvancedReportsDownload::class
-		]);
-	}
+        $this->addAction('advanced_reports.download', [
+            'class' => 'AdvancedReports\\Actions\\AdvancedReportsDownload'
+        ]);
+    }
 
-	/**
-	 * Hook executado antes da ação
-	 * Útil para validações e configurações globais
-	 */
-	public function onBeforeAction(): void {
-		// Aqui podemos adicionar verificações de permissão, inicializações globais, etc.
-	}
+    // Corrigir assinatura
+    public function onBeforeAction(CController $action = null): void {
+        // Compatível com Zabbix 6.4 e 7.0
+        return;
+    }
 
-	/**
-	 * Hook executado após a ação
-	 * Útil para limpeza de recursos
-	 */
-	public function onTerminate(): void {
-		// Limpeza de recursos se necessário
-	}
+    // Adicionar este método opcional
+    public function onAfterAction(CController $action = null): void {
+        return;
+    }
+
+    public function onTerminate(): void {
+        return;
+    }
 }

@@ -1,53 +1,115 @@
-<div class="content">
-	<div class="page-header">
-		<h1>Relatório Gerado</h1>
-		<a href="zabbix.php?action=advanced_reports" class="btn btn-secondary">← Voltar</a>
-	</div>
+<?php declare(strict_types = 1);
 
-	<?php if ($data['status'] === 'success'): ?>
-		<div class="success-message">
-			✓ Relatório gerado com sucesso!
-		</div>
+/**
+ * @var CView $this
+ * @var array $data
+ */
 
-		<div class="report-container">
-			<!-- Informações do Host -->
-			<div class="report-section">
-				<h2>Informações do Host</h2>
-				<table class="info-table">
-					<tr>
-						<td class="label">Nome do Host:</td>
-						<td><?php echo htmlspecialchars($data['host']['name']); ?></td>
-					</tr>
-					<tr>
-						<td class="label">Host ID:</td>
-						<td><?php echo $data['host']['hostid']; ?></td>
-					</tr>
-					<?php if (!empty($data['host']['selectInterfaces'])): ?>
-						<tr>
-							<td class="label">IP:</td>
-							<td><?php echo htmlspecialchars($data['host']['selectInterfaces'][0]['ip']); ?></td>
-						</tr>
-					<?php endif; ?>
-					<?php if (!empty($data['host']['selectGroups'])): ?>
-						<tr>
-							<td class="label">Grupos:</td>
-							<td>
-								<?php foreach ($data['host']['selectGroups'] as $group): ?>
-									<span class="badge"><?php echo htmlspecialchars($group['name']); ?></span>
-								<?php endforeach; ?>
-							</td>
-						</tr>
-					<?php endif; ?>
-				</table>
-			</div>
+$this->includeJsFile('advanced_reports.js');
 
-			<!-- Período do Relatório -->
-			<div class="report-section">
-				<h2>Período</h2>
-				<table class="info-table">
-					<tr>
-						<td class="label">De:</td>
-						<td><?php echo $data['period']['from']; ?></td>
+// Função helper para obter nome do tipo de item
+function getItemTypeName($valueType) {
+	$types = [
+		0 => 'Float',
+		1 => 'Integer',
+		2 => 'String',
+		3 => 'Log',
+		4 => 'Binary'
+	];
+	return $types[$valueType] ?? 'Unknown';
+}
+
+$widget = new CWidget();
+$widget->setTitle(_('Relatório Gerado'));
+
+if ($data['status'] === 'success') {
+	$widget->addItem([
+		new CDiv([
+			new CIcon('icon-check-circle'),
+			' ',
+			_('Relatório gerado com sucesso!')
+		])->addClass(ZBX_STYLE_MSG_GOOD),
+
+		// Informações do Host
+		(new CCollapsibleUiWidget('host_info', _('Informações do Host')))
+			->addItem([
+				new CFormList()
+					->addRow(_('Nome do Host'), $data['host']['name'])
+					->addRow(_('Host ID'), $data['host']['hostid'])
+					->addRow(_('IP'), $data['host']['interfaces'][0]['ip'] ?? '-')
+					->addRow(_('Grupos'),
+						!empty($data['host']['groups'])
+							? implode(', ', array_column($data['host']['groups'], 'name'))
+							: '-'
+					)
+			]),
+
+		// Período do Relatório
+		(new CCollapsibleUiWidget('period_info', _('Período')))
+			->addItem([
+				new CFormList()
+					->addRow(_('De'), $data['period']['from'])
+					->addRow(_('Até'), $data['period']['till'])
+					->addRow(_('Gerado em'), $data['generated_at'])
+			]),
+
+		// Itens Monitorados
+		(new CCollapsibleUiWidget('items_info', _('Itens Monitorados') . ' (' . count($data['items']) . ')'))
+			->addItem([
+				new CTable()
+					->setHeader([
+						_('Nome do Item'),
+						_('Chave'),
+						_('Tipo'),
+						_('Último Valor'),
+						_('Unidade')
+					])
+					->addData(array_map(function($item) {
+						return [
+							$item['name'],
+							(new CSpan($item['key_']))->addClass('monospace'),
+							getItemTypeName($item['value_type']),
+							$item['lastvalue'] ?? _('N/A'),
+							$item['units'] ?? '-'
+						];
+					}, array_slice($data['items'], 0, 20)))
+			]),
+
+		// Ações
+		new CForm()
+			->setAction((new CUrl('zabbix.php'))
+				->setArgument('action', 'advanced_reports.download')
+				->getUrl())
+			->addItem([
+				new CInput('hidden', 'hostid', $data['host']['hostid']),
+				new CInput('hidden', 'from', $data['period']['from_timestamp']),
+				new CInput('hidden', 'till', $data['period']['till_timestamp']),
+				new CFormActions([
+					new CSubmit('download', _('Download PDF')),
+					new CButtonLink(_('Voltar'),
+						(new CUrl('zabbix.php'))
+							->setArgument('action', 'advanced_reports')
+							->getUrl()
+					)
+				])
+			])
+	]);
+} else {
+	$widget->addItem([
+		new CDiv([
+			new CIcon('icon-times-circle'),
+			' ',
+			$data['error']
+		])->addClass(ZBX_STYLE_MSG_BAD),
+		new CButtonLink(_('Voltar'),
+			(new CUrl('zabbix.php'))
+				->setArgument('action', 'advanced_reports')
+				->getUrl()
+		)
+	]);
+}
+
+$widget->show();
 					</tr>
 					<tr>
 						<td class="label">Até:</td>

@@ -2,31 +2,52 @@
 
 namespace AdvancedReports\Actions;
 
-use CAction;
+use CController;
 use CControllerResponseData;
-use API;
+use AdvancedReports\Includes\DatabaseManager;
+use AdvancedReports\Includes\ReportProcessor;
 
 /**
  * AdvancedReportsCreate - Processa criação e geração de novo relatório
  * Valida dados, chama processador e gera PDF
  */
-class AdvancedReportsCreate extends CAction {
+class AdvancedReportsCreate extends CController {
 
-	public function init(): void {
-		$this->disableSIDValidation();
+	/**
+	 * Validate input parameters.
+	 *
+	 * @return bool
+	 */
+	protected function checkInput(): bool {
+		$ret = $this->validateInput([
+			'hostid' => 'required|db hosts.hostid',
+			'from' => 'int32',
+			'till' => 'int32'
+		]);
+
+		if (!$ret) {
+			$this->setResponse(new CControllerResponseFatal());
+		}
+
+		return $ret;
 	}
 
-	public function execute(): void {
+	/**
+	 * Check user permissions.
+	 *
+	 * @return bool
+	 */
+	protected function checkPermissions(): bool {
+		return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+	}
+
+	/**
+	 * Execute action and generate response object.
+	 */
+	protected function doAction(): void {
 		$hostId = $this->getInput('hostid');
 		$from = (int) $this->getInput('from', time() - 86400 * 7); // Padrão: últimos 7 dias
 		$till = (int) $this->getInput('till', time());
-
-		if (!$hostId) {
-			$this->setResponse(new \CControllerResponseData([
-				'error' => 'Host ID é obrigatório'
-			]));
-			return;
-		}
 
 		try {
 			// Valida datas
@@ -38,45 +59,20 @@ class AdvancedReportsCreate extends CAction {
 				throw new \Exception('Relatório não pode exceder 90 dias');
 			}
 
-			// Obtém dados do host via API
-			$host = API::Host()->get([
-				'hostids' => $hostId,
-				'output' => ['hostid', 'host', 'name', 'description'],
-				'selectInterfaces' => ['ip'],
-				'selectGroups' => ['name']
-			]);
+			$db = new DatabaseManager();
 
+			// Obtém dados do host diretamente do banco
+			$host = $db->getHostById($hostId);
 			if (empty($host)) {
 				throw new \Exception('Host não encontrado');
 			}
 
-			$host = reset($host);
-
 			// Obtém itens do host
-			$items = API::Item()->get([
-				'hostids' => $hostId,
-				'output' => ['itemid', 'key_', 'name', 'value_type', 'units', 'lastvalue'],
-				'filter' => ['status' => ITEM_STATUS_ACTIVE],
-				'selectHosts' => ['hostid', 'name'],
-				'limit' => 100
-			]);
+			$items = $db->getHostItems($hostId);
 
-			// Simula processamento de relatório
-			$report_data = [
-				'host' => $host,
-				'items' => $items,
-				'period' => [
-					'from' => date('Y-m-d H:i:s', $from),
-					'till' => date('Y-m-d H:i:s', $till),
-					'from_timestamp' => $from,
-					'till_timestamp' => $till,
-				],
-				'generated_at' => date('Y-m-d H:i:s'),
-				'status' => 'success',
-			];
-
-			// Aqui você poderia salvar o relatório no banco de dados e gerar o PDF
-			// Por enquanto, apenas retorna os dados
+			// Processa dados do relatório
+			$processor = new ReportProcessor();
+			$report_data = $processor->processReport($host, $items, $from, $till);
 
 			$this->setResponse(new CControllerResponseData($report_data));
 

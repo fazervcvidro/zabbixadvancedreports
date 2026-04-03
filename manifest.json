@@ -9,34 +9,18 @@
 	"namespace": "AdvancedReports",
 	"actions": {
 		"advanced_reports": {
-			"class": "\\AdvancedReports\\Actions\\AdvancedReportsView",
-			"layout": "iframe",
-			"view": {
-				"module": "advanced_reports",
-				"default": "advanced_reports.view"
-			}
+			"class": "AdvancedReports\\Actions\\AdvancedReportsView",
+			"layout": "iframe"
 		},
 		"advanced_reports.create": {
-			"class": "\\AdvancedReports\\Actions\\AdvancedReportsCreate"
+			"class": "AdvancedReports\\Actions\\AdvancedReportsCreate"
 		},
 		"advanced_reports.download": {
-			"class": "\\AdvancedReports\\Actions\\AdvancedReportsDownload"
+			"class": "AdvancedReports\\Actions\\AdvancedReportsDownload"
 		}
 	},
-	"views": {
-		"advanced_reports.view": {
-			"view_file": "advanced_reports.view.php"
-		},
-		"advanced_reports.create": {
-			"view_file": "advanced_reports.create.php"
-		}
-	},
-	"assets": [
-		{
-			"src": "assets/css/advanced_reports.css"
-		},
-		{
-			"src": "assets/js/advanced_reports.js"
-		}
-	]
+	"assets": {
+		"css": ["assets/css/advanced_reports.css"],
+		"js": ["assets/js/advanced_reports.js"]
+	}
 }

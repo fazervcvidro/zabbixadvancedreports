@@ -1,53 +1,55 @@
-<div class="content">
-	<div class="page-header">
-		<h1>Advanced Reports</h1>
-		<p class="subtitle">Gerador de Relatórios Avançados em PDF do Zabbix</p>
-	</div>
+<?php declare(strict_types = 1);
 
-	<div class="container">
-		<!-- Formulário de criação de relatório -->
-		<div class="form-section">
-			<h2>Gerar Novo Relatório</h2>
-			
-			<form method="post" action="zabbix.php?action=advanced_reports.create" id="reportForm">
-				<input type="hidden" name="sid" value="<?php echo SID; ?>">
+/**
+ * @var CView $this
+ * @var array $data
+ */
 
-				<div class="form-group">
-					<label for="hostid">Host:</label>
-					<select id="hostid" name="hostid" required class="form-control">
-						<option value="">-- Selecione um host --</option>
-						<?php foreach ($data['hosts'] as $host): ?>
-							<option value="<?php echo $host['hostid']; ?>">
-								<?php echo htmlspecialchars($host['name']); ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
-				</div>
+$this->includeJsFile('advanced_reports.js');
 
-				<div class="form-row">
-					<div class="form-group">
-						<label for="from">Data Inicial:</label>
-						<input type="datetime-local" id="from" name="from" required 
-							class="form-control" value="<?php echo date('Y-m-d\T00:00:00', time() - 86400 * 7); ?>">
-					</div>
-
-					<div class="form-group">
-						<label for="till">Data Final:</label>
-						<input type="datetime-local" id="till" name="till" required 
-							class="form-control" value="<?php echo date('Y-m-d\TH:i:s'); ?>">
-					</div>
-				</div>
-
-				<div class="form-actions">
-					<button type="submit" class="btn btn-primary">Gerar Relatório</button>
-					<button type="reset" class="btn btn-secondary">Limpar</button>
-				</div>
-			</form>
-
-			<div class="info-box">
-				<strong>ℹ️ Nota:</strong> Relatórios podem ter até 90 dias de histórico.
-			</div>
-		</div>
+(new CWidget())
+	->setTitle(_('Advanced Reports'))
+	->addItem([
+		new CDiv(_('Gerador de Relatórios Avançados em PDF do Zabbix')),
+		new CForm()
+			->setId('reportForm')
+			->setAction((new CUrl('zabbix.php'))
+				->setArgument('action', 'advanced_reports.create')
+				->getUrl())
+			->addItem([
+				(new CFormList())
+					->addRow(_('Host'),
+						(new CSelect('hostid'))
+							->setId('hostid')
+							->addOption(new CSelectOption('', _('-- Selecione um host --')))
+							->addOptions(CSelect::createOptionsFromArray($data['hosts'], 'hostid', 'name'))
+							->setAttribute('required', 'required')
+					)
+					->addRow(_('Data Inicial'),
+						(new CTextBox('from'))
+							->setId('from')
+							->setAttribute('type', 'datetime-local')
+							->setAttribute('required', 'required')
+							->setValue(date('Y-m-d\T00:00:00', time() - 86400 * 7))
+					)
+					->addRow(_('Data Final'),
+						(new CTextBox('till'))
+							->setId('till')
+							->setAttribute('type', 'datetime-local')
+							->setAttribute('required', 'required')
+							->setValue(date('Y-m-d\TH:i:s'))
+					),
+				(new CFormActions())
+					->addItem(new CSubmit('generate', _('Gerar Relatório')))
+					->addItem(new CButton('reset', _('Limpar')))
+			]),
+		new CDiv([
+			new CIcon('icon-info-circle'),
+			' ',
+			_('Relatórios podem ter até 90 dias de histórico.')
+		])->addClass(ZBX_STYLE_MSG_INFO)
+	])
+	->show();
 
 		<!-- Relatórios recentes (simulado) -->
 		<div class="recent-reports">

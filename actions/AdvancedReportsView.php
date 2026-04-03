@@ -2,28 +2,42 @@
 
 namespace AdvancedReports\Actions;
 
-use CAction;
-use API;
+use CController;
+use CControllerResponseData;
+use AdvancedReports\Includes\DatabaseManager;
 
 /**
  * AdvancedReportsView - Exibe a interface principal de relatórios
  * Mostra lista de hosts e opções para gerar relatórios
  */
-class AdvancedReportsView extends CAction {
+class AdvancedReportsView extends CController {
 
-	public function init(): void {
-		// Inicialização da ação
+	/**
+	 * Validate input parameters.
+	 *
+	 * @return bool
+	 */
+	protected function checkInput(): bool {
+		return true; // No input validation needed for main view
 	}
 
-	public function execute(): void {
-		// Obtém lista de hosts via API do Zabbix (já integrada)
-		$hosts = API::Host()->get([
-			'output' => ['hostid', 'host', 'name'],
-			'filter' => ['status' => HOST_STATUS_MONITORED],
-			'selectInterfaces' => ['interfaceid', 'ip', 'type'],
-			'selectGroups' => ['groupid', 'name'],
-			'limit' => 100
-		]);
+	/**
+	 * Check user permissions.
+	 *
+	 * @return bool
+	 */
+	protected function checkPermissions(): bool {
+		return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+	}
+
+	/**
+	 * Execute action and generate response object.
+	 */
+	protected function doAction(): void {
+		$db = new DatabaseManager();
+
+		// Obtém lista de hosts diretamente do banco
+		$hosts = $db->getHosts();
 
 		$data = [
 			'hosts' => $hosts,
@@ -31,6 +45,6 @@ class AdvancedReportsView extends CAction {
 			'title' => 'Advanced Reports - Gerador de Relatórios',
 		];
 
-		$this->setResponse(new \CControllerResponseData($data));
+		$this->setResponse(new CControllerResponseData($data));
 	}
 }

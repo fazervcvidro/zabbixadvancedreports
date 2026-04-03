@@ -2,62 +2,78 @@
 
 namespace AdvancedReports\Actions;
 
-use CAction;
+use CController;
 use CControllerResponseRaw;
+use CControllerResponseData;
+use AdvancedReports\Includes\DatabaseManager;
+use AdvancedReports\Includes\ReportProcessor;
+use AdvancedReports\Includes\PdfGenerator;
 
 /**
  * AdvancedReportsDownload - Envia o PDF gerado para download
  * Retorna arquivo binário com headers apropriados
  */
-class AdvancedReportsDownload extends CAction {
+class AdvancedReportsDownload extends CController {
 
-	public function init(): void {
-		$this->disableSIDValidation();
+	/**
+	 * Validate input parameters.
+	 *
+	 * @return bool
+	 */
+	protected function checkInput(): bool {
+		$ret = $this->validateInput([
+			'hostid' => 'required|db hosts.hostid',
+			'from' => 'required|int32',
+			'till' => 'required|int32'
+		]);
+
+		if (!$ret) {
+			$this->setResponse(new CControllerResponseFatal());
+		}
+
+		return $ret;
 	}
 
-	public function execute(): void {
-		$reportId = $this->getInput('report_id');
+	/**
+	 * Check user permissions.
+	 *
+	 * @return bool
+	 */
+	protected function checkPermissions(): bool {
+		return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+	}
+
+	/**
+	 * Execute action and generate response object.
+	 */
+	protected function doAction(): void {
 		$hostId = $this->getInput('hostid');
-		$from = $this->getInput('from');
-		$till = $this->getInput('till');
+		$from = (int) $this->getInput('from');
+		$till = (int) $this->getInput('till');
 
 		try {
-			if (!$reportId && (!$hostId || !$from || !$till)) {
-				throw new \Exception('Parâmetros inválidos');
-			}
-
-			$from = (int) $from;
-			$till = (int) $till;
-
 			if ($from >= $till) {
 				throw new \Exception('Data inicial deve ser menor que a data final');
 			}
 
-			// Configuração e conexão ao DB
-			$config = new \AdvancedReports\Includes\ConfigManager();
-			$dbInfo = $config->getDatabaseConfig();
-			$dbType = $config->getDatabaseType();
+			$db = new DatabaseManager();
+			$processor = new ReportProcessor();
 
-			$db = new \AdvancedReports\Includes\DatabaseManager(
-				$dbInfo['DBHost'],
-				$dbInfo['DBName'],
-				$dbInfo['DBUser'],
-				$dbInfo['DBPassword'],
-				$dbType
-			);
-
-			$host = $db->getHost((string) $hostId);
+			// Obtém dados do host
+			$host = $db->getHostById($hostId);
 			if (!$host) {
 				throw new \Exception('Host não encontrado no banco de dados');
 			}
 
-			$items = $db->getHostItems((string) $hostId, 50);
-			$kpi = (new \AdvancedReports\Includes\ReportProcessor($db))->processHostAvailability((string) $hostId, $from, $till);
+			// Obtém itens e KPIs
+			$items = $db->getHostItems($hostId);
+			$kpi = $processor->processHostAvailability($hostId, $from, $till);
 
+			// Gera PDF
 			$pdfFileName = 'advanced_report_' . $hostId . '_' . time() . '.pdf';
 			$pdfPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $pdfFileName;
 
-			$pdf = new \AdvancedReports\Includes\PdfGenerator('Relatório Avançado');
+			$pdf = new PdfGenerator('Relatório Avançado');
 			$pdf->initialize('Relatório Avançado do Host ' . $host['name']);
 
 			$pdf->addKpiSection([
@@ -97,7 +113,13 @@ class AdvancedReportsDownload extends CAction {
 			@unlink($pdfPath);
 
 		} catch (\Exception $e) {
-			$this->setResponse(new \CControllerResponseData([
+			$this->setResponse(new CControllerResponseData([
+				'error' => $e->getMessage(),
+				'status' => 'error'
+			]));
+		}
+	}
+}
 				'error' => $e->getMessage(),
 				'status' => 'error'
 			]));
